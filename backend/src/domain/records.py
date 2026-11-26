@@ -5,6 +5,17 @@ import re
 
 from .settings import COLUMNS, FIELDS, PARTITIONS
 
+# Re-exported because whole-lot allocation is part of the ledger/record contract.
+from .allocation import (  # noqa: E402
+    AllocationConflict,
+    LotAllocationLedger,
+    allocate_lots,
+    apply_allocation,
+)
+
+__all__ = ['AllocationConflict', 'LotAllocationLedger', 'allocate_lots',
+           'apply_allocation', 'label', 'bounded', 'normalize_rows']
+
 
 def label(raw, field):
     if not isinstance(raw, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,39}', raw):
@@ -44,3 +55,11 @@ def normalize_rows(rows):
     if not records:
         raise ValueError('扣件台账没有记录')
     return records
+
+
+def __getattr__(name):
+    if name.startswith('__'):
+        raise AttributeError(name)
+    from . import allocation
+
+    return getattr(allocation, name)

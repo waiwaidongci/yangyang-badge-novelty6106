@@ -10,7 +10,7 @@ from src.config.settings import SEED_DEMO
 from src.middlewares.body_limit import BodyLimit
 from src.middlewares.errors import data_conflict, invalid_data, missing_data
 from src.middlewares.request_id import request_id
-from src.routes import auth, datasets, runs, system
+from src.routes import allocation, auth, datasets, runs, system
 
 
 @asynccontextmanager
@@ -33,4 +33,6 @@ app.add_exception_handler(IntegrityError, data_conflict)
 api = APIRouter(prefix='/api')
 for module in (system, auth, datasets, runs):
     api.include_router(module.router)
+for prefix in ('/allocations', '/allocation', '/lots', '/lot-allocations', '/batches'):
+    api.include_router(allocation.router, prefix=prefix, tags=['allocation'])
 app.include_router(api)

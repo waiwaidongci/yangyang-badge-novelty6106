@@ -8,6 +8,7 @@ from src.constants.workflow import RunStatus
 from src.domain.project import analyze
 from src.models.dataset import Dataset
 from src.models.run import Run
+from src.services.allocation import begin_screening
 from src.services.audit import record
 
 
@@ -33,7 +34,11 @@ def execute(job):
     result = None
     error_message = None
     try:
-        result = analyze(rows, settings)
+        # Atomically plan and lock the whole lots used by this screening before
+        # fitting/calibration reads the same immutable dataset snapshot.
+        with Session() as allocation_session:
+            allocation = begin_screening(allocation_session, rows, run_id=run_id)
+        result = analyze(rows, settings, allocation=allocation)
         json.dumps(result, ensure_ascii=False, allow_nan=False)
     except ValueError as error:
         result = None
